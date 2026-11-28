@@ -67,6 +67,28 @@ export default async function DirectSalesPage({ searchParams }: {
             </ol>
           </div>
         </header>
+        {portfolios.length > 0 && <section className="mx-auto max-w-7xl px-6 py-8" aria-labelledby="sales-portfolios">
+          <h2 id="sales-portfolios" className="text-2xl font-bold text-[#0B2F24]">Sales Portfolios</h2>
+          <p className="mt-2">Browse Sales Portfolios with assets currently open for offers.</p>
+          <div className="mt-5 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+            {portfolios.map(portfolio => <article key={portfolio.id} className="flex min-w-0 flex-col overflow-hidden rounded-xl border border-[#D4AF37]/50 bg-white">
+              <Link href={portfolioPath(portfolio.slug)} aria-label={`View ${portfolio.title}`} className="block h-72 bg-[#FAF8F2] p-3 focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#D4AF37]">
+                {/* Native image preserves the approved URL without a server-side image fetch. */}
+                {portfolio.sharingImageUrl ? <img src={portfolio.sharingImageUrl} alt={portfolio.title + " — Sales Portfolio cover"}
+                  width={1200} height={800} loading="lazy" decoding="async" referrerPolicy="no-referrer"
+                  className="h-full w-full object-contain" /> :
+                  <span className="flex h-full items-center justify-center text-center text-xl font-bold text-[#0B2F24]">Sales Portfolio</span>}
+              </Link>
+              <div className="flex flex-1 flex-col p-5">
+                <h3 className="break-words text-xl font-bold text-[#0B2F24]"><Link href={portfolioPath(portfolio.slug)} className="underline">{portfolio.title}</Link></h3>
+                {portfolio.description && <p className="mt-3 break-words">{portfolio.description.slice(0, 180)}{portfolio.description.length > 180 ? "…" : ""}</p>}
+                <div className="mt-auto pt-5">
+                  <Link href={portfolioPath(portfolio.slug)} className="inline-block w-full rounded-lg bg-[#D4AF37] px-5 py-3 text-center text-sm font-bold text-[#0B2F24] hover:bg-[#C89B2C] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#0B2F24]">VIEW SALES PORTFOLIO</Link>
+                </div>
+              </div>
+            </article>)}
+          </div>
+        </section>}
         <section className="mx-auto max-w-7xl px-6 py-7" aria-labelledby="direct-assets">
           <h2 id="direct-assets" className="scroll-mt-52 text-2xl font-bold text-[#0B2F24]">Available Direct Sales Assets</h2>
           <nav aria-label="Direct Sales categories" className="my-6 flex flex-wrap gap-2">
@@ -96,16 +118,7 @@ export default async function DirectSalesPage({ searchParams }: {
             {assets.length > pageSize && page < 1000 && <Link className="underline" href={pageUrl(page + 1)}>Next page</Link>}
           </nav>
         </section>
-        {portfolios.length > 0 && <section className="mx-auto max-w-7xl px-6 pb-10" aria-labelledby="sales-portfolios">
-          <h2 id="sales-portfolios" className="text-2xl font-bold text-[#0B2F24]">Sales Portfolios</h2>
-          <p className="mt-2">Browse Sales Portfolios with assets currently open for offers.</p>
-          <div className="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            {portfolios.map(portfolio => <article key={portfolio.id} className="rounded-xl border border-[#D4AF37]/50 bg-white p-5">
-              <h3 className="break-words text-xl font-bold text-[#0B2F24]"><Link href={portfolioPath(portfolio.slug)} className="underline">{portfolio.title}</Link></h3>
-              {portfolio.description && <p className="mt-3 break-words">{portfolio.description.slice(0, 180)}{portfolio.description.length > 180 ? "…" : ""}</p>}
-            </article>)}
-          </div>
-        </section>}
+
       </main>
       <Footer />
     </>
