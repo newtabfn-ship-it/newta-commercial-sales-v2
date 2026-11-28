@@ -27,39 +27,57 @@ async function page(portfolios, assets = [], params = {}, raw) {
   }, raw);
   return { tree: await exports.default({ searchParams: Promise.resolve(params) }), query, skip, limit, metadata: exports.metadata };
 }
-test('eligible portfolios are immediately below the unchanged hero and before asset controls', async () => {
-  const r = await page([portfolio(1)]), main = nodes(r.tree).find(n => n.type === 'main');
+test('featured hero precedes unchanged Direct Sales content and assets; other portfolios follow pagination', async () => {
+  const first = portfolio(1); first.description = 'Complete description. '.repeat(30);
+  const r = await page([first, portfolio(2)]), main = nodes(r.tree).find(n => n.type === 'main');
   const children = [].concat(main.props.children).filter(Boolean);
-  assert.equal(children[0].type, 'header'); assert.equal(children[1].props['aria-labelledby'], 'sales-portfolios'); assert.equal(children[2].props['aria-labelledby'], 'direct-assets');
-  assert.ok(text(children[0]).includes('SEE THE PRICE. MAKE YOUR OFFER.'));
-  const old = cp.execFileSync('git', ['show', '87fb1a81392d2d54cc525cb6be1146a3cf01f914:app/direct-sales/page.tsx'], { cwd: root, encoding: 'utf8' });
-  const before = await page([portfolio(1)], [], {}, old);
-  assert.deepEqual(children[0], nodes(before.tree).find(n => n.type === 'header'));
+  assert.equal(children[0].props['aria-labelledby'], 'featured-sales-portfolio');
+  assert.equal(children[1].type, 'header'); assert.equal(children[2].props['aria-labelledby'], 'direct-assets');
+  assert.equal(children[3].props['aria-labelledby'], 'sales-portfolios');
+  assert.ok(text(children[0]).includes(first.description)); assert.equal(nodes(r.tree).filter(n => n.type === 'h1').length, 1);
+  assert.equal(nodes(children[1]).find(n => n.type === 'h2').props.children.trim(), 'SEE THE PRICE. MAKE YOUR OFFER.');
+  const old = cp.execFileSync('git', ['show', '82c8d8b1a88e177869c131b1370ad3f264b02e24:app/direct-sales/page.tsx'], { cwd: root, encoding: 'utf8' });
+  const before = await page([first], [], {}, old);
+  assert.equal(text(children[1]), text(nodes(before.tree).find(n => n.type === 'header')));
   assert.deepEqual(children[2], nodes(before.tree).find(n => n.props?.['aria-labelledby'] === 'direct-assets'));
   assert.deepEqual(r.metadata, before.metadata);
+  const dedicated = fs.readFileSync(path.join(root, 'app/direct-sales/portfolios/[portfolio-slug]/page.tsx'), 'utf8');
+  const img = nodes(children[0]).find(n => n.type === 'img');
+  assert.ok(dedicated.includes(img.props.className)); assert.equal(children[0].props.className, 'bg-[#0B2F24] px-6 py-7 text-white');
 });
-for (const count of [1, 2, 5]) test('all portfolio images, titles and gold buttons link to permanent URLs: ' + count, async () => {
-  const p = Array.from({ length: count }, (_, i) => portfolio(i)); const { tree } = await page(p);
-  const articles = nodes(tree).filter(n => n.type === 'article'); assert.equal(articles.length, count);
+for (const count of [1, 2, 5]) test('first discovery result is featured once and remaining portfolios keep permanent links: ' + count, async () => {
+  const p = Array.from({ length: count }, (_, i) => portfolio(i)); p[0].updatedAt = '2099-01-01';
+  const { tree } = await page(p); const featured = nodes(tree).find(n => n.props?.['aria-labelledby'] === 'featured-sales-portfolio');
+  const articles = nodes(tree).filter(n => n.type === 'article'); assert.equal(articles.length, count - 1);
+  const links = nodes(featured).filter(n => n.type === 'Link'); assert.equal(links.length, 3);
+  links.forEach(link => assert.equal(link.props.href, '/direct-sales/portfolios/' + p[0].slug));
+  const image = nodes(featured).find(n => n.type === 'img'); assert.equal(image.props.src, p[0].sharingImageUrl);
+  assert.ok(image.props.className.includes('object-contain')); assert.ok(!image.props.className.includes('object-cover'));
+  assert.equal(image.props.referrerPolicy, 'no-referrer'); assert.equal(image.props.loading, undefined);
+  assert.ok(links.find(n => text(n) === 'VIEW SALES PORTFOLIO').props.className.includes('bg-[#D4AF37]'));
   articles.forEach((article, i) => {
-    const links = nodes(article).filter(n => n.type === 'Link'); assert.equal(links.length, 3);
-    links.forEach(link => assert.equal(link.props.href, '/direct-sales/portfolios/' + p[i].slug));
-    const image = nodes(article).find(n => n.type === 'img'); assert.equal(image.props.src, p[i].sharingImageUrl);
-    assert.ok(image.props.className.includes('object-contain')); assert.ok(!image.props.className.includes('object-cover'));
-    assert.equal(image.props.referrerPolicy, 'no-referrer'); assert.equal(image.props.loading, 'lazy');
-    const button = links.find(n => text(n) === 'VIEW SALES PORTFOLIO'); assert.ok(button.props.className.includes('bg-[#D4AF37]'));
+    const cardLinks = nodes(article).filter(n => n.type === 'Link'); assert.equal(cardLinks.length, 3);
+    cardLinks.forEach(link => assert.equal(link.props.href, '/direct-sales/portfolios/' + p[i + 1].slug));
+    assert.equal(nodes(article).find(n => n.type === 'img').props.src, p[i + 1].sharingImageUrl);
   });
-  assert.ok(nodes(tree).some(n => n.props?.className?.includes('sm:grid-cols-2 lg:grid-cols-3')));
+  assert.equal(nodes(tree).filter(n => n.props?.['aria-labelledby'] === 'sales-portfolios').length, count > 1 ? 1 : 0);
 });
-test('no cover uses branded text without requesting a broken fallback image', async () => {
-  const { tree } = await page([portfolio(1, false)]); const article = nodes(tree).find(n => n.type === 'article');
-  assert.equal(nodes(article).filter(n => n.type === 'img').length, 0);
-  assert.ok(nodes(article).some(n => n.type === 'span' && text(n) === 'Sales Portfolio'));
-  assert.equal(nodes(article).filter(n => n.type === 'Link').length, 3);
+test('editing an older portfolio does not override discovery creation order', async () => {
+  const newest = portfolio(1), older = { ...portfolio(2), updatedAt: '2099-01-01' };
+  const { tree } = await page([newest, older]);
+  assert.ok(text(nodes(tree).find(n => n.props?.['aria-labelledby'] === 'featured-sales-portfolio')).includes(newest.title));
 });
-for (const p of [[], new Error('Synthetic discovery failure')]) test('no eligible portfolios or unavailable discovery leaves assets usable: ' + (p instanceof Error ? 'failure' : 'empty'), async () => {
-  const { tree } = await page(p, [{ _id: 'synthetic' }]);
-  assert.ok(!nodes(tree).some(n => n.props?.['aria-labelledby'] === 'sales-portfolios'));
+test('featured portfolio without a cover retains full content without a broken fallback request', async () => {
+  const { tree } = await page([portfolio(1, false)]); const featured = nodes(tree).find(n => n.props?.['aria-labelledby'] === 'featured-sales-portfolio');
+  assert.equal(nodes(featured).filter(n => n.type === 'img').length, 0);
+  assert.ok(text(featured).includes(portfolio(1).title)); assert.equal(nodes(tree).filter(n => n.type === 'article').length, 0);
+});
+for (const p of [[], new Error('Synthetic discovery failure')]) test('no eligible portfolios or unavailable discovery keeps original hero first: ' + (p instanceof Error ? 'failure' : 'empty'), async () => {
+  const { tree } = await page(p, [{ _id: 'synthetic' }]); const main = nodes(tree).find(n => n.type === 'main');
+  assert.equal([].concat(main.props.children).filter(Boolean)[0].type, 'header');
+  assert.equal(main.props.className, 'bg-[#FAF8F2]');
+  assert.equal(nodes(tree).filter(n => n.type === 'h1').length, 1);
+  assert.ok(!nodes(tree).some(n => n.props?.['aria-labelledby'] === 'sales-portfolios' || n.props?.['aria-labelledby'] === 'featured-sales-portfolio'));
   assert.equal(nodes(tree).filter(n => n.type === 'AssetCard').length, 1);
 });
 test('asset query, cards and both-filter pagination remain unchanged', async () => {
@@ -78,6 +96,8 @@ test('real discovery pipeline still excludes Draft/Archived and requires an open
   const lib = load('lib/directSalesPublicPortfolios.ts', { react: { cache: fn => fn }, mongoose: { mongo: {} }, '@/lib/directSalesSaveDb': { directSalesSaveModels: async () => models }, '@/models/DirectSalePortfolio': { default: { collection: { name: 'directsaleportfolios' } } } });
   const result = await lib.eligiblePublicPortfolios();
   assert.deepEqual(pipeline[0], { $match: { status: 'Published' } });
+  assert.deepEqual(pipeline[1], { $sort: { createdAt: -1, _id: -1 } });
+  assert.ok(!JSON.stringify(pipeline[1]).includes('updatedAt'));
   const lookup = pipeline.find(x => x.$lookup).$lookup, match = lookup.pipeline[0].$match;
   assert.equal(match.status, 'Published'); assert.deepEqual(match.$expr, { $eq: ['$portfolioId', '$$portfolio'] });
   assert.equal(match.$or[0].closesAt, null); assert.ok(match.$or[1].closesAt.$gt instanceof Date);
