@@ -1,4 +1,5 @@
 "use client";
+import { enquiryIntentLabel, preferredSalesChannelLabel } from "@/lib/enquiryClassification";
 
 type Enquiry = {
   _id: string;
@@ -11,6 +12,8 @@ type Enquiry = {
   message?: string;
   status: string;
   createdAt: string;
+  intent?: string;
+  preferredSalesChannel?: string;
 };
 
 type Props = {
@@ -70,6 +73,14 @@ export default function EnquiryDrawer({
         {/* Body */}
 
         <div className="flex-1 space-y-6 overflow-y-auto p-6">
+          <div>
+            <p className="text-sm font-semibold text-gray-500">Enquiry intent</p>
+            <p>{enquiryIntentLabel(enquiry.intent)}</p>
+          </div>
+          <div>
+            <p className="text-sm font-semibold text-gray-500">Preferred sales channel</p>
+            <p>{preferredSalesChannelLabel(enquiry.preferredSalesChannel)}</p>
+          </div>
 
           <div>
             <p className="text-sm font-semibold text-gray-500">

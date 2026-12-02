@@ -6,6 +6,11 @@ import { requireEnquiryAdmin } from "@/lib/requireEnquiryAdmin";
 import connectDB from "@/lib/mongodb";
 
 import Enquiry from "@/models/Enquiry";
+import {
+  parseEnquiryClassification,
+  enquiryIntentLabel,
+  preferredSalesChannelLabel,
+} from "@/lib/enquiryClassification";
 
 export async function GET() {
   const denied = await requireEnquiryAdmin();
@@ -33,11 +38,19 @@ export async function GET() {
 
 export async function POST(request: Request) {
   try {
+    const body = await request.json();
+    const classification = parseEnquiryClassification(body);
+    if (!classification.ok) {
+      return NextResponse.json(
+        { error: "Invalid enquiry intent or preferred sales channel." },
+        { status: 400 },
+      );
+    }
+
     await connectDB();
 
-    const body = await request.json();
-
     const enquiry = await Enquiry.create({
+      ...classification.value,
       equipmentId: body.equipmentId,
       equipmentTitle: body.equipmentTitle,
       referenceNumber: body.referenceNumber,
@@ -63,7 +76,13 @@ export async function POST(request: Request) {
           from: "NEWTA <enquiries@newtacommercialsales.com>",
           to: recipient,
           subject: "NEWTA - New Enquiry",
-          text: "You have a new enquiry.\n\nPlease log in to the NEWTA Admin Portal.",
+          text: [
+            "You have a new enquiry.",
+            `Enquiry intent: ${enquiryIntentLabel(classification.value.intent)}`,
+            `Preferred sales channel: ${preferredSalesChannelLabel(classification.value.preferredSalesChannel)}`,
+            "",
+            "Please log in to the NEWTA Admin Portal.",
+          ].join("\n"),
         });
         if (error) {
           console.warn("Enquiry saved; notification delivery was not confirmed.");

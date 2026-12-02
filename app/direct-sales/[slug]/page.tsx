@@ -70,7 +70,7 @@ export default async function DirectSaleAssetPage({ params }: Props) {
           </div>
         </div>
       </main>
-      <Footer />
+      <Footer contactChannel="direct_sales" />
     </>
   );
 }

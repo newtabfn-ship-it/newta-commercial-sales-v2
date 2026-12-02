@@ -79,6 +79,6 @@ export default async function SalesPortfolioPage(props: Props) {
         </>}
       </section>
     </main>
-    <Footer />
+    <Footer contactChannel="direct_sales" />
   </>;
 }

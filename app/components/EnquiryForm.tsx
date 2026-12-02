@@ -2,6 +2,12 @@
 
 import { useState } from "react";
 import { assetCategoryLabel } from "@/lib/assetTerminology";
+import {
+  enquiryDefaults,
+  enquiryIntents,
+  preferredSalesChannels,
+  type EnquiryClassification,
+} from "@/lib/enquiryClassification";
 
 type Equipment = {
   _id: string;
@@ -13,10 +19,12 @@ type Equipment = {
 
 type Props = {
   equipment: Equipment | null;
+  defaults?: Required<EnquiryClassification>;
 };
 
-export default function EnquiryForm({ equipment }: Props) {
+export default function EnquiryForm({ equipment, defaults }: Props) {
   const [loading, setLoading] = useState(false);
+  const initialClassification = defaults ?? enquiryDefaults(Boolean(equipment));
 
   const [form, setForm] = useState({
     name: "",
@@ -25,10 +33,11 @@ export default function EnquiryForm({ equipment }: Props) {
     email: "",
     province: "",
     message: "",
+    ...initialClassification,
   });
 
   function handleChange(
-    e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>
+    e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>
   ) {
     setForm({
       ...form,
@@ -70,6 +79,7 @@ export default function EnquiryForm({ equipment }: Props) {
         email: "",
         province: "",
         message: "",
+        ...initialClassification,
       });
 
     } catch (error) {
@@ -85,6 +95,41 @@ export default function EnquiryForm({ equipment }: Props) {
       onSubmit={handleSubmit}
       className="space-y-6"
     >
+      <div className="grid min-w-0 gap-6 sm:grid-cols-2">
+        <div className="min-w-0">
+          <label htmlFor="enquiry-intent" className="mb-2 block font-semibold">
+            Enquiry intent
+          </label>
+          <select
+            id="enquiry-intent"
+            name="intent"
+            value={form.intent}
+            onChange={handleChange}
+            className="block w-full min-w-0 max-w-full rounded-lg border p-3"
+          >
+            {enquiryIntents.map(option => (
+              <option key={option.value} value={option.value}>{option.label}</option>
+            ))}
+          </select>
+        </div>
+        <div className="min-w-0">
+          <label htmlFor="enquiry-channel" className="mb-2 block font-semibold">
+            Preferred sales channel
+          </label>
+          <select
+            id="enquiry-channel"
+            name="preferredSalesChannel"
+            value={form.preferredSalesChannel}
+            onChange={handleChange}
+            className="block w-full min-w-0 max-w-full rounded-lg border p-3"
+          >
+            {preferredSalesChannels.map(option => (
+              <option key={option.value} value={option.value}>{option.label}</option>
+            ))}
+          </select>
+        </div>
+      </div>
+
       {/* Full Name */}
 
       <div>
@@ -194,7 +239,7 @@ export default function EnquiryForm({ equipment }: Props) {
             </>
           ) : (
             <p className="text-gray-500">
-              General Enquiry
+              No specific asset selected.
             </p>
           )}
         </div>
@@ -203,12 +248,20 @@ export default function EnquiryForm({ equipment }: Props) {
       {/* Message */}
 
       <div>
-        <label className="mb-2 block font-semibold">
+        <label htmlFor="enquiry-message" className="mb-2 block font-semibold">
           Message
         </label>
 
+        {form.intent === "seller" && (
+          <p id="seller-guidance" className="mb-2 text-sm text-gray-600">
+            Please tell us the asset type, location and relevant details. We can advise
+            you on Private Treaty, Direct Sales or Online Auctions.
+          </p>
+        )}
         <textarea
+          id="enquiry-message"
           name="message"
+          aria-describedby={form.intent === "seller" ? "seller-guidance" : undefined}
           rows={6}
           value={form.message}
           onChange={handleChange}

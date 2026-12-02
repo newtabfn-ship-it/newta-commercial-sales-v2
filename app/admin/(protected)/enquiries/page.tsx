@@ -5,6 +5,7 @@ import { useEffect, useState } from "react";
 import PageTitle from "../../components/PageTitle";
 
 import EnquiryDrawer from "../../components/enquiries/EnquiryDrawer";
+import { enquiryIntentLabel, preferredSalesChannelLabel } from "@/lib/enquiryClassification";
 
 
 type Enquiry = {
@@ -15,6 +16,8 @@ type Enquiry = {
   email: string;
   status: string;
   createdAt: string;
+  intent?: string;
+  preferredSalesChannel?: string;
 };
 
 export default function EnquiriesPage() {
@@ -107,13 +110,15 @@ async function deleteEnquiry(id: string) {
         description="View and manage customer enquiries."
       />
 
-      <div className="overflow-hidden rounded-xl border bg-white shadow">
+      <div className="overflow-x-auto rounded-xl border bg-white shadow">
         <table className="w-full">
           <thead className="bg-[#0B2F24] text-white">
             <tr>
               <th className="p-4 text-left">Status</th>
               <th className="p-4 text-left">Name</th>
               <th className="p-4 text-left">Equipment</th>
+              <th className="p-4 text-left">Intent</th>
+              <th className="p-4 text-left">Preferred sales channel</th>
               <th className="p-4 text-left">Phone</th>
               <th className="p-4 text-left">Date</th>
               <th className="p-4 text-left">Actions</th>
@@ -124,7 +129,7 @@ async function deleteEnquiry(id: string) {
             {enquiries.length === 0 ? (
               <tr>
                 <td
-                  colSpan={6}
+                  colSpan={8}
                   className="p-10 text-center text-gray-500"
                 >
                   No enquiries received.
@@ -153,6 +158,9 @@ async function deleteEnquiry(id: string) {
                   <td className="p-4">
                     {enquiry.equipmentTitle || "-"}
                   </td>
+
+                  <td className="p-4">{enquiryIntentLabel(enquiry.intent)}</td>
+                  <td className="p-4">{preferredSalesChannelLabel(enquiry.preferredSalesChannel)}</td>
 
                   <td className="p-4">{enquiry.phone}</td>
 

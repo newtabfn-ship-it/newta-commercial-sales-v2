@@ -1,7 +1,18 @@
 import mongoose, { Schema, model, models } from "mongoose";
+import { enquiryIntents, preferredSalesChannels } from "@/lib/enquiryClassification";
 
 const EnquirySchema = new Schema(
   {
+    intent: {
+      type: String,
+      enum: enquiryIntents.map(option => option.value),
+    },
+
+    preferredSalesChannel: {
+      type: String,
+      enum: preferredSalesChannels.map(option => option.value),
+    },
+
     equipmentId: {
       type: Schema.Types.ObjectId,
       ref: "Equipment",

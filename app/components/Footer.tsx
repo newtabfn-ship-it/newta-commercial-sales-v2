@@ -1,7 +1,8 @@
 import Image from "next/image";
 import Link from "next/link";
+import type { PreferredSalesChannel } from "@/lib/enquiryClassification";
 
-export default function Footer() {
+export default function Footer({ contactChannel }: { contactChannel?: PreferredSalesChannel } = {}) {
   return (
     <footer className="bg-[#071B14] text-white">
 
@@ -55,7 +56,7 @@ export default function Footer() {
           <div className="flex flex-col items-center gap-5">
 
             <Link
-              href="/contact"
+              href={contactChannel ? `/contact?channel=${contactChannel}` : "/contact"}
               className="w-full rounded-xl bg-[#D4AF37] px-6 py-4 text-center font-bold text-[#0B2F24] shadow-lg transition hover:bg-[#C89B2C]"
             >
               Contact Us

@@ -157,7 +157,7 @@ export default function OnlineAuctionsSouthAfrica() {
 
               <div className="mt-8">
                 <Link
-                  href="/contact"
+                  href="/contact?intent=seller&channel=online_auctions"
                   className="inline-block rounded-xl bg-[#0B2F24] px-7 py-4 font-bold text-white transition hover:bg-[#123d30]"
                 >
                   Contact NEWTA About an Auction
@@ -274,7 +274,7 @@ export default function OnlineAuctionsSouthAfrica() {
           </p>
 
           {/* CURRENT AUCTION */}
-          <YearEndAuctionCard secondaryHref="/contact" secondaryLabel="Contact NEWTA" />
+          <YearEndAuctionCard secondaryHref="/contact?channel=online_auctions" secondaryLabel="Contact NEWTA" />
         </div>
       </section>
 
@@ -540,7 +540,7 @@ export default function OnlineAuctionsSouthAfrica() {
 
           <div className="mt-8">
             <Link
-              href="/contact"
+              href="/contact?channel=online_auctions"
               className="inline-block rounded-xl bg-[#D4AF37] px-8 py-4 font-bold text-[#0B2F24] transition hover:opacity-90"
             >
               Contact NEWTA Commercial Sales
@@ -549,7 +549,7 @@ export default function OnlineAuctionsSouthAfrica() {
         </div>
       </section>
 
-      <Footer />
+      <Footer contactChannel="online_auctions" />
     </>
   );
 }

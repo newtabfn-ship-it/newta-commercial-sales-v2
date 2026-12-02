@@ -246,7 +246,7 @@ export default function OnlineTruckAuctionsSouthAfricaPage() {
 
               <div className="mt-8">
                 <Link
-                  href="/contact"
+                  href="/contact?intent=seller&channel=online_auctions"
                   className="inline-block rounded-xl bg-[#0B2F24] px-7 py-4 font-bold text-white transition hover:bg-[#123d30]"
                 >
                   Contact NEWTA About a Truck Auction
@@ -455,7 +455,7 @@ export default function OnlineTruckAuctionsSouthAfricaPage() {
 
           <div className="mt-8">
             <Link
-              href="/contact"
+              href="/contact?channel=online_auctions"
               className="inline-block rounded-xl bg-[#D4AF37] px-8 py-4 font-bold text-[#0B2F24] transition hover:opacity-90"
             >
               Contact NEWTA Commercial Sales
@@ -464,7 +464,7 @@ export default function OnlineTruckAuctionsSouthAfricaPage() {
         </div>
       </section>
 
-      <Footer />
+      <Footer contactChannel="online_auctions" />
     </>
   );
 }

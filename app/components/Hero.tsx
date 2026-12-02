@@ -69,7 +69,7 @@ export default function Hero() {
               </Link>
 
               <Link
-                href="/contact"
+                href="/contact?intent=seller&channel=not_sure"
                 className="rounded-xl bg-[#D4AF37] px-6 sm:px-8 py-4 text-center text-base sm:text-lg font-bold ..."
               >
                 Sell Your Asset

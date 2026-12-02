@@ -135,7 +135,7 @@ export default async function DirectSalesPage({ searchParams }: {
           </div>
         </section>}
       </main>
-      <Footer />
+      <Footer contactChannel="direct_sales" />
     </>
   );
 }
