@@ -88,7 +88,7 @@ const item = await Equipment.findOne({ slug }).lean();
       <Navbar />
 
      {/* Hero */}
-<section className="bg-[#0B2F24] text-white pt-52 pb-20">
+<section className="bg-[#0B2F24] text-white pt-60 min-[390px]:pt-52 pb-20">
   <div className="max-w-7xl mx-auto px-6">
 
     <span className="inline-block rounded-full bg-[#D4AF37] px-5 py-2 text-sm font-bold uppercase tracking-wider text-[#0B2F24]">
