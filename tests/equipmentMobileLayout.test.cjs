@@ -1,0 +1,11 @@
+'use strict';
+const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),cp=require('node:child_process'),path=require('node:path');
+const normalize=s=>s.replace(/\r\n/g,'\n');
+const root=path.resolve(__dirname,'..'),file='app/equipment/[slug]/page.tsx',source=normalize(fs.readFileSync(path.join(root,file),'utf8'));
+const baseline=normalize(cp.execFileSync('git',['show','478884407d1b856117960804de897afac58a34b1:'+file],{cwd:root,encoding:'utf8'}));
+test('mobile grid uses an explicit zero-minimum single track while desktop keeps three columns',()=>assert.ok(source.includes('grid grid-cols-1 lg:grid-cols-3 gap-12')));
+test('gallery column may shrink below thumbnail intrinsic width',()=>assert.ok(source.includes('min-w-0 lg:col-span-2')));
+test('summary column may shrink without changing desktop sticky positioning',()=>assert.ok(source.includes('min-w-0 lg:sticky lg:top-36 self-start')));
+test('correction changes only the three grid sizing class lists',()=>{assert.equal(source,baseline.replace('grid lg:grid-cols-3 gap-12','grid grid-cols-1 lg:grid-cols-3 gap-12').replace('className="lg:col-span-2"','className="min-w-0 lg:col-span-2"').replace('className="lg:sticky lg:top-36 self-start"','className="min-w-0 lg:sticky lg:top-36 self-start"'));});
+test('no page overflow hiding is introduced',()=>assert.equal((source.match(/overflow-(?:x-)?hidden/g)||[]).length,(baseline.match(/overflow-(?:x-)?hidden/g)||[]).length));
+test('gallery photographs, navigation and Phase 7A enquiry component remain identical to approved baseline',()=>{for(const f of ['app/components/EquipmentGallery.tsx','app/components/EnquiryButton.tsx','app/components/MobileActionBar.tsx'])assert.equal(normalize(fs.readFileSync(path.join(root,f),'utf8')),normalize(cp.execFileSync('git',['show','478884407d1b856117960804de897afac58a34b1:'+f],{cwd:root,encoding:'utf8'})));});

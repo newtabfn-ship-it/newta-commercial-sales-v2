@@ -170,10 +170,10 @@ const item = await Equipment.findOne({ slug }).lean();
       {/* Main Content */}
       <section className="max-w-7xl mx-auto px-6 py-20">
 
-        <div className="grid lg:grid-cols-3 gap-12">
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-12">
 
           {/* LEFT COLUMN */}
-          <div className="lg:col-span-2">
+          <div className="min-w-0 lg:col-span-2">
 
             <EquipmentGallery
   images={item.images.map((image: any) => ({
@@ -205,7 +205,7 @@ const item = await Equipment.findOne({ slug }).lean();
           </div>
 
                   {/* RIGHT COLUMN */}
-          <div className="lg:sticky lg:top-36 self-start">
+          <div className="min-w-0 lg:sticky lg:top-36 self-start">
 
             <EquipmentSummary
               equipmentId={item._id.toString()}
