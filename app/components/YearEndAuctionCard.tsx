@@ -15,16 +15,16 @@ export default function YearEndAuctionCard({
   ];
 
   return (
-    <div className="mt-10 rounded-2xl border border-[#D4AF37]/40 bg-white/10 p-8 text-left">
+    <div className="mt-10 rounded-2xl border border-[#D4AF37]/40 bg-[#0B2F24] p-8 text-left text-white">
       <p className="text-sm font-bold uppercase tracking-wider text-[#D4AF37]">
-        Upcoming Auction
+        Concluded Auction
       </p>
       <h3 className="mt-3 text-2xl font-bold md:text-3xl">
         Year-End Mega Asset Clearance Auction
       </h3>
       <p className="mt-4 text-lg leading-8 text-gray-300">
-        Browse trucks, trailers, construction and mining machinery, agricultural
-        equipment and other commercial assets on BidPro.
+        This concluded auction featured trucks, trailers, construction and mining machinery,
+        agricultural equipment and other commercial assets on BidPro. Bidding has closed.
       </p>
       <dl className="mt-6 grid gap-4 sm:grid-cols-2">
         {details.map(([label, value]) => (
@@ -43,7 +43,7 @@ export default function YearEndAuctionCard({
           rel="noopener noreferrer"
           className="inline-block rounded-xl bg-[#D4AF37] px-7 py-4 font-bold text-[#0B2F24] transition hover:opacity-90"
         >
-          View Auction on BidPro →
+          View concluded auction details →
         </a>
         <Link
           href={secondaryHref}

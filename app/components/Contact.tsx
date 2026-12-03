@@ -66,8 +66,8 @@ export default function Contact() {
             </h3>
 
             <p className="mt-6 text-[#D4AF37]">
-              Contact NEWTA today for professional private treaty sales,
-              asset disposals and commercial equipment solutions.
+              Contact NEWTA today about buying or selling commercial assets through
+              Private Treaty, Direct Sales or Online Auctions.
             </p>
 
             <div className="mt-10">

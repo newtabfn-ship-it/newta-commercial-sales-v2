@@ -85,6 +85,14 @@ export default function OnlineMachineryAuctionsSouthAfricaPage() {
               Machinery Auction Information
             </Link>
           </div>
+<div className="mt-8 rounded-2xl border border-[#D4AF37]/40 bg-white/10 p-6 text-left sm:p-8">
+  <h2 className="text-2xl font-bold text-[#D4AF37]">There are currently no upcoming online auctions.</h2>
+  <p className="mt-4 leading-8">NEWTA Commercial Sales facilitates online auctions of commercial vehicles, plant and machinery, mining equipment and industrial assets across South Africa.</p>
+  <p className="mt-4 leading-8">Keep visiting our website for announcements of future online auctions.</p>
+  <h3 className="mt-6 text-xl font-bold">Looking to sell your assets?</h3>
+  <p className="mt-3 leading-8">Contact NEWTA Commercial Sales to discuss selling your assets through Private Treaty, Direct Sales or Online Auctions.</p>
+  <Link href="/contact?intent=seller&channel=online_auctions" className="mt-6 inline-block rounded-xl bg-[#D4AF37] px-6 py-3 font-bold text-[#0B2F24]">Discuss selling your assets</Link>
+</div>
         </div>
       </section>
 
@@ -370,7 +378,7 @@ export default function OnlineMachineryAuctionsSouthAfricaPage() {
 
           <div className="mt-10 rounded-2xl border border-white/10 bg-white/10 p-8">
             <p className="text-sm font-bold uppercase tracking-wider text-[#D4AF37]">
-              Current Machinery Auction
+              Machinery Auction Status
             </p>
 
             <h3 className="mt-3 text-2xl font-bold">

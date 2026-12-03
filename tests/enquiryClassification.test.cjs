@@ -275,9 +275,11 @@ test('home seller CTA and tagged auction links carry context without changing ex
     const current = normalize(read(file));
     assert.ok(current.includes('/contact?intent=seller&channel=online_auctions'));
     assert.ok(current.includes('/contact?channel=online_auctions'));
-    assert.equal(current.replaceAll('/contact?intent=seller&channel=online_auctions', '/contact')
-      .replaceAll('/contact?channel=online_auctions', '/contact')
-      .replace('<Footer contactChannel="online_auctions" />', '<Footer />'), baseline(file));
+    // Phase 7D intentionally updates visible auction copy; preserve the SEO block and destinations.
+    assert.equal(current.slice(0, current.indexOf('export default function')), baseline(file).slice(0, baseline(file).indexOf('export default function')));
+    const external = value => [...value.matchAll(/https:\/\/[^"\s]+bidpro[^"\s]*|https:\/\/(?:www\.)?bidpro\.co\.za\/AuctionDetails\/\d+/g)].map(m => m[0]).sort();
+    assert.deepEqual(external(current), external(baseline(file)));
+    assert.ok(current.includes('<Footer contactChannel="online_auctions" />'));
   }
 });
 test('Direct Sales public-page diffs only tag existing footer contact links; offer/transaction logic unchanged', () => {

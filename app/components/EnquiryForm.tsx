@@ -133,11 +133,12 @@ export default function EnquiryForm({ equipment, defaults }: Props) {
       {/* Full Name */}
 
       <div>
-        <label className="mb-2 block font-semibold">
+        <label htmlFor="enquiry-name" className="mb-2 block font-semibold">
           Full Name *
         </label>
 
         <input
+          id="enquiry-name"
           name="name"
           value={form.name}
           onChange={handleChange}
@@ -149,11 +150,12 @@ export default function EnquiryForm({ equipment, defaults }: Props) {
       {/* Company */}
 
       <div>
-        <label className="mb-2 block font-semibold">
+        <label htmlFor="enquiry-company" className="mb-2 block font-semibold">
           Company
         </label>
 
         <input
+          id="enquiry-company"
           name="company"
           value={form.company}
           onChange={handleChange}
@@ -164,11 +166,12 @@ export default function EnquiryForm({ equipment, defaults }: Props) {
       {/* Phone */}
 
       <div>
-        <label className="mb-2 block font-semibold">
+        <label htmlFor="enquiry-phone" className="mb-2 block font-semibold">
           Cell Number *
         </label>
 
         <input
+          id="enquiry-phone"
           name="phone"
           value={form.phone}
           onChange={handleChange}
@@ -180,12 +183,13 @@ export default function EnquiryForm({ equipment, defaults }: Props) {
       {/* Email */}
 
       <div>
-        <label className="mb-2 block font-semibold">
+        <label htmlFor="enquiry-email" className="mb-2 block font-semibold">
           Email Address *
         </label>
 
         <input
           type="email"
+          id="enquiry-email"
           name="email"
           value={form.email}
           onChange={handleChange}
@@ -197,11 +201,12 @@ export default function EnquiryForm({ equipment, defaults }: Props) {
       {/* Province */}
 
       <div>
-        <label className="mb-2 block font-semibold">
+        <label htmlFor="enquiry-province" className="mb-2 block font-semibold">
           Province
         </label>
 
         <input
+          id="enquiry-province"
           name="province"
           value={form.province}
           onChange={handleChange}

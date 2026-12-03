@@ -35,7 +35,7 @@ export default function Hero() {
 
             {/* Badge */}
             <p className="mt-4 text-sm font-semibold uppercase tracking-[4px] text-[#D4AF37]">
-              Private Treaty Sales • Online Auctions
+              Private Treaty • Direct Sales • Online Auctions
             </p>
 
             {/* Main Heading */}
@@ -80,13 +80,12 @@ export default function Hero() {
            <div className="mt-10 max-w-md rounded-2xl border border-[#D4AF37]/40 bg-white/10 p-4 sm:p-5 backdrop-blur-md">
               <div className="text-2xl">⭐⭐⭐⭐⭐</div>
 
-             <h2 className="mt-3 text-base sm:text-lg font-bold">
-  Trusted Private Treaty Sales
-</h2>
-
-<h3 className="mt-1 text-base sm:text-lg font-bold text-[#D4AF37]">
-  Online Auctions
-</h3>
+             <h2 className="mt-3 text-base sm:text-lg font-bold">Trusted Commercial Asset Sales</h2>
+<div className="mt-2 grid gap-2 text-base font-bold text-[#D4AF37]">
+  <span>Private Treaty</span>
+  <span>Direct Sales</span>
+  <span>Online Auctions</span>
+</div>
 
 <p className="mt-2 text-sm sm:text-base text-gray-300">
   Based in Bloemfontein • Serving South Africa Since 2011

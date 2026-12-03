@@ -82,6 +82,14 @@ export default function OnlineAuctionsSouthAfrica() {
               View Auction Information
             </Link>
           </div>
+<div className="mt-8 rounded-2xl border border-[#D4AF37]/40 bg-white/10 p-6 text-left sm:p-8">
+  <h2 className="text-2xl font-bold text-[#D4AF37]">There are currently no upcoming online auctions.</h2>
+  <p className="mt-4 leading-8">NEWTA Commercial Sales facilitates online auctions of commercial vehicles, plant and machinery, mining equipment and industrial assets across South Africa.</p>
+  <p className="mt-4 leading-8">Keep visiting our website for announcements of future online auctions.</p>
+  <h3 className="mt-6 text-xl font-bold">Looking to sell your assets?</h3>
+  <p className="mt-3 leading-8">Contact NEWTA Commercial Sales to discuss selling your assets through Private Treaty, Direct Sales or Online Auctions.</p>
+  <Link href="/contact?intent=seller&channel=online_auctions" className="mt-6 inline-block rounded-xl bg-[#D4AF37] px-6 py-3 font-bold text-[#0B2F24]">Discuss selling your assets</Link>
+</div>
         </div>
       </section>
 
@@ -260,7 +268,7 @@ export default function OnlineAuctionsSouthAfrica() {
       <section id="auctions" className="bg-[#0B2F24] py-20 text-white">
         <div className="mx-auto max-w-5xl px-6 text-center">
           <span className="text-sm font-bold uppercase tracking-widest text-[#D4AF37]">
-            Upcoming & Previous Auctions
+            Auction Information
           </span>
 
           <h2 className="mt-3 text-3xl font-extrabold md:text-4xl">
@@ -273,30 +281,7 @@ export default function OnlineAuctionsSouthAfrica() {
             access.
           </p>
 
-          {/* CURRENT AUCTION */}
-          <YearEndAuctionCard secondaryHref="/contact?channel=online_auctions" secondaryLabel="Contact NEWTA" />
-        </div>
-      </section>
 
-      <section aria-labelledby="direct-asset-sales" className="bg-white py-16">
-        <div className="mx-auto max-w-5xl px-6">
-          <div className="rounded-2xl border border-[#D4AF37]/40 bg-[#FAF8F2] p-7 shadow-lg">
-            <h2 id="direct-asset-sales" className="text-3xl font-extrabold text-[#0B2F24]">
-              Direct Asset Sales
-            </h2>
-            <p className="mt-4 leading-7 text-gray-700">
-              Browse NEWTA commercial assets available for direct purchase on
-              BidPro. There is no bidding.
-            </p>
-            <a
-              href="https://bidpro.co.za/AuctionDetails/1610"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="mt-6 inline-block rounded-xl bg-[#0B2F24] px-5 py-3 font-bold text-white transition hover:bg-[#D4AF37] hover:text-[#0B2F24]"
-            >
-              View Direct Asset Sales on BidPro →
-            </a>
-          </div>
         </div>
       </section>
 
@@ -306,11 +291,11 @@ export default function OnlineAuctionsSouthAfrica() {
 
     <div className="text-center">
       <span className="text-sm font-bold uppercase tracking-widest text-[#D4AF37]">
-        Previous Auctions
+        Concluded Auctions
       </span>
 
       <h2 className="mt-3 text-3xl font-extrabold text-[#0B2F24] md:text-4xl">
-        Previous Online Auctions
+        Concluded Auctions
       </h2>
 
       <p className="mx-auto mt-6 max-w-3xl text-lg leading-8 text-gray-700">
@@ -319,6 +304,30 @@ export default function OnlineAuctionsSouthAfrica() {
         assets, automotive spares and other commercial assets.
       </p>
     </div>
+
+          <YearEndAuctionCard secondaryHref="/contact?channel=online_auctions" secondaryLabel="Contact NEWTA" />
+
+      <section aria-labelledby="direct-asset-sales" className="bg-white py-16">
+        <div className="mx-auto max-w-5xl px-6">
+          <div className="rounded-2xl border border-[#D4AF37]/40 bg-[#FAF8F2] p-7 shadow-lg">
+            <h2 id="direct-asset-sales" className="text-3xl font-extrabold text-[#0B2F24]">
+              Direct Asset Sales — Concluded Sales Event
+            </h2>
+            <p className="mt-4 leading-7 text-gray-700">
+              Historical NEWTA direct-purchase sales event hosted on BidPro, without bidding.
+              This event has concluded; this link does not indicate current asset availability.
+            </p>
+            <a
+              href="https://bidpro.co.za/AuctionDetails/1610"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="mt-6 inline-block rounded-xl bg-[#0B2F24] px-5 py-3 font-bold text-white transition hover:bg-[#D4AF37] hover:text-[#0B2F24]"
+            >
+              View concluded sale details →
+            </a>
+          </div>
+        </div>
+      </section>
 
     <div className="mt-12 grid gap-6 md:grid-cols-2 lg:grid-cols-3">
 
@@ -338,7 +347,7 @@ export default function OnlineAuctionsSouthAfrica() {
       ].map(({ title, description, dates, href }) => (
         <div key={href} className="rounded-2xl bg-white p-7 shadow-lg transition hover:-translate-y-1 hover:shadow-xl">
           <span className="text-sm font-bold uppercase tracking-wider text-[#D4AF37]">
-            Previous Auction
+            Concluded Auction
           </span>
           <h3 className="mt-3 text-xl font-bold text-[#0B2F24]">{title}</h3>
           <p className="mt-3 leading-7 text-gray-700">{description}</p>
@@ -349,7 +358,7 @@ export default function OnlineAuctionsSouthAfrica() {
             rel="noopener noreferrer"
             className="mt-6 inline-block rounded-xl bg-[#0B2F24] px-5 py-3 font-bold text-white transition hover:bg-[#D4AF37] hover:text-[#0B2F24]"
           >
-            View Auction →
+            View concluded auction details →
           </a>
         </div>
       ))}
@@ -357,7 +366,7 @@ export default function OnlineAuctionsSouthAfrica() {
       {/* Auction 1 */}
       <div className="rounded-2xl bg-white p-7 shadow-lg transition hover:-translate-y-1 hover:shadow-xl">
         <span className="text-sm font-bold uppercase tracking-wider text-[#D4AF37]">
-          Previous Auction
+          Concluded Auction
         </span>
 
         <h3 className="mt-3 text-xl font-bold text-[#0B2F24]">
@@ -370,14 +379,14 @@ export default function OnlineAuctionsSouthAfrica() {
           rel="noopener noreferrer"
           className="mt-6 inline-block rounded-xl bg-[#0B2F24] px-5 py-3 font-bold text-white transition hover:bg-[#D4AF37] hover:text-[#0B2F24]"
         >
-          View Auction →
+          View concluded auction details →
         </a>
       </div>
 
       {/* Auction 2 */}
       <div className="rounded-2xl bg-white p-7 shadow-lg transition hover:-translate-y-1 hover:shadow-xl">
         <span className="text-sm font-bold uppercase tracking-wider text-[#D4AF37]">
-          Previous Auction
+          Concluded Auction
         </span>
 
         <h3 className="mt-3 text-xl font-bold text-[#0B2F24]">
@@ -390,14 +399,14 @@ export default function OnlineAuctionsSouthAfrica() {
           rel="noopener noreferrer"
           className="mt-6 inline-block rounded-xl bg-[#0B2F24] px-5 py-3 font-bold text-white transition hover:bg-[#D4AF37] hover:text-[#0B2F24]"
         >
-          View Auction →
+          View concluded auction details →
         </a>
       </div>
 
       {/* Auction 3 */}
       <div className="rounded-2xl bg-white p-7 shadow-lg transition hover:-translate-y-1 hover:shadow-xl">
         <span className="text-sm font-bold uppercase tracking-wider text-[#D4AF37]">
-          Previous Auction
+          Concluded Auction
         </span>
 
         <h3 className="mt-3 text-xl font-bold text-[#0B2F24]">
@@ -410,14 +419,14 @@ export default function OnlineAuctionsSouthAfrica() {
           rel="noopener noreferrer"
           className="mt-6 inline-block rounded-xl bg-[#0B2F24] px-5 py-3 font-bold text-white transition hover:bg-[#D4AF37] hover:text-[#0B2F24]"
         >
-          View Auction →
+          View concluded auction details →
         </a>
       </div>
 
       {/* Auction 4 */}
       <div className="rounded-2xl bg-white p-7 shadow-lg transition hover:-translate-y-1 hover:shadow-xl">
         <span className="text-sm font-bold uppercase tracking-wider text-[#D4AF37]">
-          Previous Auction
+          Concluded Auction
         </span>
 
         <h3 className="mt-3 text-xl font-bold text-[#0B2F24]">
@@ -430,14 +439,14 @@ export default function OnlineAuctionsSouthAfrica() {
           rel="noopener noreferrer"
           className="mt-6 inline-block rounded-xl bg-[#0B2F24] px-5 py-3 font-bold text-white transition hover:bg-[#D4AF37] hover:text-[#0B2F24]"
         >
-          View Auction →
+          View concluded auction details →
         </a>
       </div>
 
       {/* Auction 5 */}
       <div className="rounded-2xl bg-white p-7 shadow-lg transition hover:-translate-y-1 hover:shadow-xl">
         <span className="text-sm font-bold uppercase tracking-wider text-[#D4AF37]">
-          Previous Auction
+          Concluded Auction
         </span>
 
         <h3 className="mt-3 text-xl font-bold text-[#0B2F24]">
@@ -450,14 +459,14 @@ export default function OnlineAuctionsSouthAfrica() {
           rel="noopener noreferrer"
           className="mt-6 inline-block rounded-xl bg-[#0B2F24] px-5 py-3 font-bold text-white transition hover:bg-[#D4AF37] hover:text-[#0B2F24]"
         >
-          View Auction →
+          View concluded auction details →
         </a>
       </div>
 
       {/* Auction 6 */}
       <div className="rounded-2xl bg-white p-7 shadow-lg transition hover:-translate-y-1 hover:shadow-xl">
         <span className="text-sm font-bold uppercase tracking-wider text-[#D4AF37]">
-          Previous Auction
+          Concluded Auction
         </span>
 
         <h3 className="mt-3 text-xl font-bold text-[#0B2F24]">
@@ -470,14 +479,14 @@ export default function OnlineAuctionsSouthAfrica() {
           rel="noopener noreferrer"
           className="mt-6 inline-block rounded-xl bg-[#0B2F24] px-5 py-3 font-bold text-white transition hover:bg-[#D4AF37] hover:text-[#0B2F24]"
         >
-          View Auction →
+          View concluded auction details →
         </a>
       </div>
 
       {/* Auction 7 */}
       <div className="rounded-2xl bg-white p-7 shadow-lg transition hover:-translate-y-1 hover:shadow-xl">
         <span className="text-sm font-bold uppercase tracking-wider text-[#D4AF37]">
-          Previous Auction
+          Concluded Auction
         </span>
 
         <h3 className="mt-3 text-xl font-bold text-[#0B2F24]">
@@ -490,14 +499,14 @@ export default function OnlineAuctionsSouthAfrica() {
           rel="noopener noreferrer"
           className="mt-6 inline-block rounded-xl bg-[#0B2F24] px-5 py-3 font-bold text-white transition hover:bg-[#D4AF37] hover:text-[#0B2F24]"
         >
-          View Auction →
+          View concluded auction details →
         </a>
       </div>
 
       {/* Auction 8 */}
       <div className="rounded-2xl bg-white p-7 shadow-lg transition hover:-translate-y-1 hover:shadow-xl">
         <span className="text-sm font-bold uppercase tracking-wider text-[#D4AF37]">
-          Previous Auction
+          Concluded Auction
         </span>
 
         <h3 className="mt-3 text-xl font-bold text-[#0B2F24]">
@@ -510,7 +519,7 @@ export default function OnlineAuctionsSouthAfrica() {
           rel="noopener noreferrer"
           className="mt-6 inline-block rounded-xl bg-[#0B2F24] px-5 py-3 font-bold text-white transition hover:bg-[#D4AF37] hover:text-[#0B2F24]"
         >
-          View Auction →
+          View concluded auction details →
         </a>
       </div>
 

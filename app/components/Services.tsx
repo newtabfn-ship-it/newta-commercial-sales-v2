@@ -1,13 +1,23 @@
+import Link from "next/link";
+
 export default function Services() {
  const services = [
   {
     title: "Private Treaty Sales",
+    href: "/equipment",
     icon: "🤝",
     description:
       "Professional private treaty sales that connect buyers and sellers through a transparent, personalised sales process.",
   },
   {
+    title: "Direct Sales",
+    href: "/direct-sales",
+    icon: "🏷️",
+    description: "View asking prices and make offers on commercial assets through NEWTA’s Direct Sales portfolios and individual listings.",
+  },
+  {
   title: "Online Auctions",
+    href: "/online-auctions-south-africa",
   icon: "💻",
   description:
     "Professional online auctions for commercial vehicles, machinery, industrial assets and business disposals, providing nationwide exposure and competitive bidding."
@@ -46,11 +56,11 @@ export default function Services() {
 </h2>
 
 <p className="mx-auto mt-6 max-w-3xl text-base md:text-lg leading-8 text-gray-600">
-  NEWTA Commercial Sales provides complete commercial asset solutions through Private Treaty Sales, Online Auctions, asset marketing and nationwide sales services for businesses across South Africa.
+  NEWTA Commercial Sales provides complete commercial asset solutions through Private Treaty, Direct Sales and Online Auctions, supported by asset marketing and nationwide sales services for businesses across South Africa.
 </p>
         </div>
 
-        <div className="mt-16 grid gap-8 md:grid-cols-2 xl:grid-cols-5">
+        <div className="mt-16 grid gap-8 md:grid-cols-3">
 
           {services.map((service) => (
             <div
@@ -66,6 +76,11 @@ export default function Services() {
               <p className="mt-4 leading-8 text-gray-600">
                 {service.description}
               </p>
+              {service.href && (
+                <Link href={service.href} className="mt-6 inline-block rounded-xl bg-[#D4AF37] px-5 py-3 font-bold text-[#0B2F24] transition hover:opacity-90">
+                  Explore {service.title}
+                </Link>
+              )}
             </div>
           ))}
 

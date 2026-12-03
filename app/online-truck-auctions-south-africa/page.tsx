@@ -84,6 +84,14 @@ export default function OnlineTruckAuctionsSouthAfricaPage() {
               Truck Auction Information
             </Link>
           </div>
+<div className="mt-8 rounded-2xl border border-[#D4AF37]/40 bg-white/10 p-6 text-left sm:p-8">
+  <h2 className="text-2xl font-bold text-[#D4AF37]">There are currently no upcoming online auctions.</h2>
+  <p className="mt-4 leading-8">NEWTA Commercial Sales facilitates online auctions of commercial vehicles, plant and machinery, mining equipment and industrial assets across South Africa.</p>
+  <p className="mt-4 leading-8">Keep visiting our website for announcements of future online auctions.</p>
+  <h3 className="mt-6 text-xl font-bold">Looking to sell your assets?</h3>
+  <p className="mt-3 leading-8">Contact NEWTA Commercial Sales to discuss selling your assets through Private Treaty, Direct Sales or Online Auctions.</p>
+  <Link href="/contact?intent=seller&channel=online_auctions" className="mt-6 inline-block rounded-xl bg-[#D4AF37] px-6 py-3 font-bold text-[#0B2F24]">Discuss selling your assets</Link>
+</div>
         </div>
       </section>
 
@@ -367,7 +375,7 @@ export default function OnlineTruckAuctionsSouthAfricaPage() {
             auction listings.
           </p>
 
-          <YearEndAuctionCard secondaryHref="/online-auctions-south-africa" secondaryLabel="View All NEWTA Online Auctions" />
+
 
           <div className="mt-8">
             <Link
@@ -377,6 +385,13 @@ export default function OnlineTruckAuctionsSouthAfricaPage() {
               View All NEWTA Online Auctions
             </Link>
           </div>
+        </div>
+      </section>
+
+      <section aria-labelledby="concluded-truck-auctions" className="bg-[#FAF8F2] py-20">
+        <div className="mx-auto max-w-5xl px-6">
+          <h2 id="concluded-truck-auctions" className="text-center text-3xl font-extrabold text-[#0B2F24] md:text-4xl">Concluded Auctions</h2>
+          <YearEndAuctionCard secondaryHref="/online-auctions-south-africa" secondaryLabel="View All NEWTA Online Auctions" />
         </div>
       </section>
 
