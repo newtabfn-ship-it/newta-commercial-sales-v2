@@ -78,6 +78,11 @@ export default function Footer({ contactChannel }: { contactChannel?: PreferredS
       <div className="border-t border-white/10">
         <div className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-3 px-6 py-6 text-center text-sm text-gray-500 md:flex-row">
 
+          <nav aria-label="Privacy choices" className="flex flex-wrap justify-center gap-4 text-white">
+            <Link href="/privacy-policy" className="underline">Privacy &amp; Cookie Policy</Link>
+            <Link href="/privacy-policy#advertising-preferences" className="underline">Advertising preferences</Link>
+          </nav>
+
           <p>
             © 2011 NEWTA Commercial Sales. All Rights Reserved.
           </p>

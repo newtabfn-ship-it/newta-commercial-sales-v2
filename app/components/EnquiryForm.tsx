@@ -274,6 +274,12 @@ export default function EnquiryForm({ equipment, defaults }: Props) {
         />
       </div>
 
+      <p className="rounded-lg border border-[#D4AF37]/50 bg-[#FAF8F2] p-4 text-sm leading-6 text-[#0B2F24]">
+        <strong>Your privacy matters to NEWTA.</strong><br />
+        Your personal information is treated confidentially and used to assist you with your enquiry, offer or business transaction. We take reasonable measures to protect your information.
+        {" "}<a href="/privacy-policy" className="font-semibold underline">Privacy &amp; Cookie Policy</a>
+      </p>
+
       <button
         disabled={loading}
         className="w-full rounded-xl bg-[#D4AF37] py-4 text-lg font-bold text-[#0B2F24] hover:opacity-90 disabled:opacity-50"

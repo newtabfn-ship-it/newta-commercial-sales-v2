@@ -287,7 +287,27 @@ test('Direct Sales public-page diffs only tag existing footer contact links; off
     assert.equal(normalize(read(file)).replace('<Footer contactChannel="direct_sales" />', '<Footer />'), baseline(file));
   }
   for (const file of ['app/direct-sales/OfferForm.tsx', 'lib/directSalesAssetPortfolios.ts', 'app/api/direct-sales/offers/route.ts']) {
-    assert.equal(normalize(read(file)), baseline(file));
+    let current = normalize(read(file));
+    if (file === 'app/direct-sales/OfferForm.tsx') {
+      const privacyAssurance = [
+        '      <p className="rounded-lg border border-[#D4AF37]/50 bg-[#FAF8F2] p-4 text-sm leading-6 text-[#0B2F24]">',
+        '        <strong>Your privacy matters to NEWTA.</strong><br />',
+        '        Your personal information is treated confidentially and used to assist you with your enquiry, offer or business transaction. We take reasonable measures to protect your information.',
+        '        {" "}<a href="/privacy-policy" className="font-semibold underline">Privacy &amp; Cookie Policy</a>',
+        '      </p>', '', '',
+      ].join('\n');
+      // Permit exactly this approved notice, immediately before the existing button.
+      assert.equal(current.split(privacyAssurance).length, 2);
+      assert.ok(current.includes(privacyAssurance + '      <button disabled={busy}'));
+      current = current.replace(privacyAssurance, '');
+      const protectedOffer = normalize(cp.execFileSync('git', [
+        'show', '1f555feb5c77cb25a642a241eeed1c3f96ab2035:' + file,
+      ], { cwd: root, encoding: 'utf8' }));
+      // Every other byte still protects handlers, validation, receipt/retry logic and UI.
+      assert.equal(current, protectedOffer);
+    } else {
+      assert.equal(current, baseline(file));
+    }
   }
   const Footer = load('app/components/Footer.tsx').default;
   for (const channel of ['private_treaty', 'direct_sales', 'online_auctions']) {

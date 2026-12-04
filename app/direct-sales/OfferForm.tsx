@@ -78,6 +78,12 @@ export default function OfferForm({ assetId, reference }: { assetId: string; ref
       <p className="text-sm text-gray-700">{offerTerms}</p>
       <p className="text-sm text-gray-700">NEWTA uses your contact details to review your offer and contact you about this asset.</p>
       {error && <p role="alert" className="text-red-800">{error}</p>}
+      <p className="rounded-lg border border-[#D4AF37]/50 bg-[#FAF8F2] p-4 text-sm leading-6 text-[#0B2F24]">
+        <strong>Your privacy matters to NEWTA.</strong><br />
+        Your personal information is treated confidentially and used to assist you with your enquiry, offer or business transaction. We take reasonable measures to protect your information.
+        {" "}<a href="/privacy-policy" className="font-semibold underline">Privacy &amp; Cookie Policy</a>
+      </p>
+
       <button disabled={busy} className="rounded-xl bg-[#D4AF37] px-6 py-3 font-bold text-[#0B2F24] disabled:opacity-60">
         {busy ? "Sending…" : uncertain ? "Retry same offer" : "Submit private offer"}
       </button>

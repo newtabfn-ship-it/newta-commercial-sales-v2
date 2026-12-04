@@ -1,4 +1,7 @@
 import type { Metadata } from "next";
+import { Suspense } from "react";
+import MetaPixel from "./components/MetaPixel";
+import AdvertisingConsent from "./components/AdvertisingConsent";
 import { GoogleAnalytics } from "@next/third-parties/google";
 import "./globals.css";
 
@@ -129,6 +132,11 @@ export default function RootLayout({
         />
 
         {children}
+
+        <Suspense fallback={null}>
+          <MetaPixel production={process.env.VERCEL_ENV === "production"} />
+          <AdvertisingConsent />
+        </Suspense>
 
         <GoogleAnalytics gaId="G-R1NQRK458K" />
       </body>
