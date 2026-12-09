@@ -62,5 +62,9 @@ test('approved route and store changes leave every other baseline byte unchanged
  const baseline=f=>cp.execFileSync('git',['show','522cbd10a8c15c7351ad895eabc3e69a995f60fc:'+f],{cwd:root,encoding:'utf8'}).replace(/\r\n/g,'\n');
  const route=read('app/api/direct-sales/offers/route.ts').replace('import { notifyDirectSaleOffer } from "@/lib/directSalesOfferNotification";\n','').replace('      // The transaction has committed. Never send from its retryable callback.\n      if (typeof result === "object") {\n        await notifyDirectSaleOffer(result.created);\n        return receipt();\n      }\n','');assert.equal(route,baseline('app/api/direct-sales/offers/route.ts'));
  const store=read('lib/directSalesOfferStore.ts').replace('    const offer: OfferRow = {','    await store.offers.insertOne({').replace('    };\n    await store.offers.insertOne(offer, { session });\n    return { created: offer };','    }, { session });\n    return "received" as const;');assert.equal(store,baseline('lib/directSalesOfferStore.ts'));
- for(const f of ['app/api/enquiries/route.ts','app/direct-sales/OfferForm.tsx','models/DirectSaleOffer.ts'])assert.equal(read(f),baseline(f));
+ for(const f of ['app/api/enquiries/route.ts','app/direct-sales/OfferForm.tsx','models/DirectSaleOffer.ts']){
+  let current=read(f);
+  if(f==='models/DirectSaleOffer.ts')current=current.replace('  archivedAt: { type: Date, default: undefined },\n  archivedBy: { type: Schema.Types.ObjectId, ref: "User", default: undefined },\n','');
+  assert.equal(current,baseline(f));
+ }
 });

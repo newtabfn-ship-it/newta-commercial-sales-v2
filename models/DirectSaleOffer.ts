@@ -19,6 +19,8 @@ const schema = new Schema({
   status: { type: String, enum: offerStatuses, default: "New" },
   internalNotes: { type: String, default: "" },
   reviewedBy: { type: Schema.Types.ObjectId, ref: "User" },
+  archivedAt: { type: Date, default: undefined },
+  archivedBy: { type: Schema.Types.ObjectId, ref: "User", default: undefined },
 }, { timestamps: true });
 
 schema.index({ createdAt: -1, _id: -1 });

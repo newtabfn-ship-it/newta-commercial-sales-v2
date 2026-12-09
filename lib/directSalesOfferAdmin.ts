@@ -12,7 +12,7 @@ type JoinedOffer = OfferRow & {
   currentPortfolioDoc?: PortfolioLabel[]; historicalPortfolioDoc?: PortfolioLabel[];
 };
 const operation = { maxTimeMS: 5000, allowDiskUse: false };
-const summaryFields = { _id: 1, assetId: 1, assetReference: 1, assetTitle: 1, amountCents: 1, status: 1, createdAt: 1, portfolioIdAtSubmission: 1 };
+const summaryFields = { _id: 1, assetId: 1, assetReference: 1, assetTitle: 1, amountCents: 1, status: 1, createdAt: 1, portfolioIdAtSubmission: 1, archivedAt: 1 };
 const detailFields = { ...summaryFields, askingPriceCents: 1, currency: 1, buyerName: 1, phone: 1, email: 1, message: 1, internalNotes: 1, updatedAt: 1, reviewedBy: 1 };
 
 export function offerListInput(request: Request) {
@@ -25,13 +25,15 @@ export function offerListInput(request: Request) {
   const selectedStatus = offerStatuses.find(value => value === status);
   const current = params.get("currentPortfolio") ?? "";
   const historical = params.get("submissionPortfolio") ?? "";
+  const inbox = params.get("inbox") ?? "active";
   const validMembership = (value: string) => ["", "unassigned", "unknown"].includes(value) || isObjectId(value);
   if ((status && !selectedStatus) || (assetId && !isObjectId(assetId)) ||
       !Number.isInteger(page) || page < 1 || page > 1000 || (from && !start) ||
-      (to && !end) || (start && end && start > end) || !validMembership(current) || !validMembership(historical)) {
+      (to && !end) || (start && end && start > end) || !validMembership(current) || !validMembership(historical) || !["active", "archived"].includes(inbox)) {
     throw new PortfolioApiError(400, "Invalid offer filters.");
   }
   const filter = {
+    archivedAt: inbox === "archived" ? { $ne: null } : null,
     ...(selectedStatus ? { status: selectedStatus } : {}),
     ...(assetId ? { assetId: new mongo.ObjectId(assetId) } : {}),
     ...(start || end ? { createdAt: { ...(start ? { $gte: start } : {}), ...(end ? { $lt: new Date(end.getTime() + 86400000) } : {}) } } : {}),
@@ -70,6 +72,7 @@ function dto(row: JoinedOffer, detail = false) {
   const summary = {
     _id: String(row._id), assetId: String(row.assetId), assetReference: row.assetReference,
     assetTitle: row.assetTitle, amountCents: row.amountCents, status: row.status, createdAt: row.createdAt,
+    archivedAt: row.archivedAt ?? null,
     currentPortfolio: current ? membership(current.portfolioId ?? null, row.currentPortfolioDoc?.[0]) : { state: "Unknown" as const },
     portfolioAtSubmission: membership(row.portfolioIdAtSubmission, row.historicalPortfolioDoc?.[0], false),
     // Preserve the legacy missing-vs-null distinction in responses too.
@@ -98,7 +101,7 @@ export async function adminOfferList(input: ReturnType<typeof offerListInput>) {
       ...operation,
       ...(input.historical ? { hint: proposedOfferPortfolioIndex.options.name } : {}),
     }).toArray(),
-    store.offers.countDocuments({ status: "New" }, { maxTimeMS: 5000 }),
+    store.offers.countDocuments({ status: "New", archivedAt: null }, { maxTimeMS: 5000 }),
   ]);
   return { offers: rows.slice(0, 25).map(row => dto(row)), newCount, hasNext: rows.length > 25 };
 }

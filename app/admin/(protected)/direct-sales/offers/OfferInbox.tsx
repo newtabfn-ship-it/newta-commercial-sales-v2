@@ -6,10 +6,10 @@ import { formatRand, offerStatuses } from "@/lib/directSales";
 
 type Membership = { state: "Assigned" | "Unassigned" | "Unknown"; id?: string; title?: string | null; status?: string | null };
 type Summary = { _id: string; assetId: string; assetReference: string; assetTitle: string; amountCents: number; status: string; createdAt: string;
-  currentPortfolio?: Membership; portfolioAtSubmission?: Membership };
+  currentPortfolio?: Membership; portfolioAtSubmission?: Membership; archivedAt?: string | null };
 type Offer = Summary & { buyerName: string; phone: string; email: string; message: string;
   internalNotes: string; updatedAt: string; askingPriceCents: number | null };
-const initialFilters = { status: "", assetId: "", from: "", to: "", currentPortfolio: "", submissionPortfolio: "" };
+const initialFilters = { inbox: "active", status: "", assetId: "", from: "", to: "", currentPortfolio: "", submissionPortfolio: "" };
 const field = "mt-1 w-full rounded border border-gray-300 bg-white p-2";
 const formatDate = (value: string) => new Intl.DateTimeFormat("en-ZA", {
   dateStyle: "medium", timeStyle: "short", timeZone: "Africa/Johannesburg",
@@ -140,9 +140,29 @@ export default function OfferInbox() {
     } finally { setSaving(false); }
   }
 
+  async function changeArchive() {
+    if (!offer || saving || status !== offer.status || notes !== offer.internalNotes) return;
+    const action = offer.archivedAt ? "restore" : "archive";
+    if (action === "archive" && !window.confirm(`Archive the offer for ${offer.assetReference}? Its details and status will be retained, and it can be restored.`)) return;
+    setSaving(true); setDetailError(""); setNotice("");
+    try {
+      const response = await fetch(`/api/admin/direct-sales/offers/${offer._id}`, {
+        method: "PATCH", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ action, updatedAt: offer.updatedAt }),
+      });
+      const result = await readResult(response);
+      if (!response.ok) throw new Error(result.error ?? "Could not update archive status.");
+      select(""); setPage(1); setRevision(value => value + 1);
+      setNotice(action === "archive" ? "Offer archived." : "Offer restored to Active.");
+    } catch (failure) {
+      setDetailError(failure instanceof Error ? failure.message : "Archive status could not be confirmed. Reload before retrying.");
+    } finally { setSaving(false); }
+  }
+
   return <main className="space-y-6">
     <h1 className="text-3xl font-bold text-[#0B2F24]">Direct Sales Offers</h1>
-    <p className="font-semibold" aria-live="polite">New offers (all): {newCount ?? "—"}</p>
+    <p className="font-semibold" aria-live="polite">New offers (Active): {newCount ?? "—"}</p>
+    {!selected && notice && <p role="status" className="text-green-900">{notice}</p>}
     <p className="text-sm">ADMIN PRIVATE — buyer details and review notes are for authorised administrators only.
       Current membership follows the asset. Membership at submission is preserved; historical offers without a snapshot remain Unknown.
       Sales Portfolio labels reflect their current public titles.</p>
@@ -153,6 +173,9 @@ export default function OfferInbox() {
       setQuery(new URLSearchParams(Object.entries(filters).filter(([, value]) => value)).toString());
       setRevision((value) => value + 1);
     }}>
+      <label>Inbox<select className={field} value={filters.inbox} onChange={e => setFilters({ ...filters, inbox: e.target.value })}>
+        <option value="active">Active</option><option value="archived">Archived</option>
+      </select></label>
       <label>Status<select className={field} value={filters.status} onChange={(e) => setFilters({ ...filters, status: e.target.value })}>
         <option value="">All statuses</option>{offerStatuses.map((value) => <option key={value}>{value}</option>)}
       </select></label>
@@ -176,7 +199,7 @@ export default function OfferInbox() {
         else setPortfolioPage(value => value + 1);
       }}>{portfolioError ? "Retry Sales Portfolio choices" : "Load more Sales Portfolios"}</button>}
       <button className="rounded bg-[#0B2F24] px-4 py-2 font-semibold text-white">Apply filters</button>
-      <button type="button" className="underline" onClick={() => { setFilters(initialFilters); setQuery(""); setPage(1); setRevision(value => value + 1); }}>All offers</button>
+      <button type="button" className="underline" onClick={() => { setFilters(initialFilters); setQuery(""); setPage(1); setRevision(value => value + 1); }}>Reset filters</button>
     </form>
     <section aria-label="Received offers" className="rounded-xl bg-white p-5">
       {listError && <p role="alert" className="text-red-800">{listError}</p>}
@@ -220,6 +243,12 @@ export default function OfferInbox() {
           <p className="text-sm text-gray-700">Changing the offer status does not reserve or sell the asset. Contact the buyer separately.</p>
           <button disabled={saving} className="rounded bg-[#D4AF37] px-4 py-2 font-bold disabled:opacity-50">{saving ? "Saving…" : "Save review"}</button>
         </form>
+        {offer.archivedAt && <p className="text-sm">Archived: {formatDate(offer.archivedAt)} SAST</p>}
+        <button type="button" disabled={saving || status !== offer.status || notes !== offer.internalNotes}
+          onClick={changeArchive} className="rounded border border-[#0B2F24] px-4 py-2 font-semibold text-[#0B2F24] disabled:opacity-50">
+          {offer.archivedAt ? "Restore offer" : "Archive offer"}
+        </button>
+        {(status !== offer.status || notes !== offer.internalNotes) && <p className="text-sm">Save review changes before archiving or restoring.</p>}
       </>}
     </section>}
   </main>;
