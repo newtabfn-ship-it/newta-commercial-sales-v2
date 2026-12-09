@@ -61,7 +61,7 @@ export async function submitPortfolioOffer(store: OfferStore, input: OfferSubmis
     // A hidden/Archived portfolio does not close its individual assets.
     if (!acceptsOffers(asset)) throw new PortfolioApiError(409, "This asset is no longer accepting offers.");
     const now = new Date();
-    await store.offers.insertOne({
+    const offer: OfferRow = {
       _id: new mongo.ObjectId(input.id), assetId: asset._id,
       assetReference: asset.referenceNumber, assetTitle: asset.title,
       askingPriceCents: asset.askingPriceCents ?? null,
@@ -69,7 +69,8 @@ export async function submitPortfolioOffer(store: OfferStore, input: OfferSubmis
       buyerName: input.buyerName, phone: input.phone, email: input.email,
       message: input.message, amountCents: input.amountCents,
       currency: "ZAR", status: "New", internalNotes: "", createdAt: now, updatedAt: now, __v: 0,
-    }, { session });
-    return "received" as const;
+    };
+    await store.offers.insertOne(offer, { session });
+    return { created: offer };
   });
 }

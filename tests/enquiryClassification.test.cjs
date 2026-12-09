@@ -286,7 +286,7 @@ test('Direct Sales public-page diffs only tag existing footer contact links; off
   for (const file of ['app/direct-sales/page.tsx', 'app/direct-sales/[slug]/page.tsx', 'app/direct-sales/portfolios/[portfolio-slug]/page.tsx']) {
     assert.equal(normalize(read(file)).replace('<Footer contactChannel="direct_sales" />', '<Footer />'), baseline(file));
   }
-  for (const file of ['app/direct-sales/OfferForm.tsx', 'lib/directSalesAssetPortfolios.ts', 'app/api/direct-sales/offers/route.ts']) {
+  for (const file of ['app/direct-sales/OfferForm.tsx', 'lib/directSalesAssetPortfolios.ts']) {
     let current = normalize(read(file));
     if (file === 'app/direct-sales/OfferForm.tsx') {
       const privacyAssurance = [

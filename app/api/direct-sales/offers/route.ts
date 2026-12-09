@@ -5,6 +5,7 @@ import { randToCents } from "@/lib/directSales";
 import { boundedText, isDuplicateKey, isObjectId, privateJson, readJson } from "@/lib/directSalesApi";
 import { PortfolioApiError } from "@/lib/directSalesPortfolioAdmin";
 import { offerStore, replayOffer, requireOfferStorage, submitPortfolioOffer, type OfferStore } from "@/lib/directSalesOfferStore";
+import { notifyDirectSaleOffer } from "@/lib/directSalesOfferNotification";
 
 const windowMs = 10 * 60 * 1000;
 
@@ -67,6 +68,11 @@ export async function POST(request: Request) {
 
     try {
       const result = await submitPortfolioOffer(store, input);
+      // The transaction has committed. Never send from its retryable callback.
+      if (typeof result === "object") {
+        await notifyDirectSaleOffer(result.created);
+        return receipt();
+      }
       return result === "received" ? receipt() : conflict();
     } catch (error) {
       // A write can succeed even when its acknowledgement is lost.
