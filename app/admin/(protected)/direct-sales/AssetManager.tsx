@@ -16,6 +16,16 @@ type Asset = {
 const empty = { title: "", referenceNumber: "", category: "", subcategory: "", description: "", specifications: "",
   location: "", askingPrice: "", closingSast: "", status: "Draft", portfolioId: "" };
 const field = "mt-1 w-full rounded-lg border border-gray-300 bg-white p-2.5";
+function assetDraft(asset: Asset | null) {
+  return asset ? {
+    title: asset.title, referenceNumber: asset.referenceNumber, category: asset.category, subcategory: asset.subcategory ?? "",
+    description: asset.description, specifications: asset.specifications, location: asset.location,
+    askingPrice: asset.askingPriceCents == null ? "" : (asset.askingPriceCents / 100).toFixed(2),
+    closingSast: asset.closesAt ? toSastInput(asset.closesAt) : "", status: asset.status,
+    portfolioId: asset.portfolioId ?? "",
+  } : empty;
+}
+const photoValues = (photos: Photo[]) => photos.map(({ url, publicId }) => ({ url, publicId }));
 
 export default function AssetManager() {
   const [assets, setAssets] = useState<Asset[]>([]);
@@ -25,7 +35,6 @@ export default function AssetManager() {
   const [cover, setCover] = useState(0);
   const [uploading, setUploading] = useState(false);
   const [saving, setSaving] = useState(false);
-  const [deleting, setDeleting] = useState(false);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
@@ -36,8 +45,29 @@ export default function AssetManager() {
   const [portfolioFilter, setPortfolioFilter] = useState("");
   const uploadInProgress = useRef(false);
   const saveInProgress = useRef(false);
-  const deleteInProgress = useRef(false);
-  const busy = uploading || saving || deleting;
+  const busy = uploading || saving;
+  const editor = useRef<HTMLHeadingElement>(null);
+  const feedback = useRef<HTMLDivElement>(null);
+  const focusEditor = useRef(false);
+  const dirty = JSON.stringify(draft) !== JSON.stringify(assetDraft(editing)) ||
+    JSON.stringify(photoValues(images)) !== JSON.stringify(photoValues(editing?.images ?? [])) ||
+    cover !== Math.max(0, editing?.images.findIndex(image => image.cover) ?? 0);
+
+  useEffect(() => {
+    if (!focusEditor.current) return;
+    focusEditor.current = false;
+    editor.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+    editor.current?.focus({ preventScroll: true });
+  }, [editing, draft]);
+  useEffect(() => {
+    if (error || notice) feedback.current?.scrollIntoView({ behavior: "smooth", block: "nearest" });
+  }, [error, notice]);
+  useEffect(() => {
+    if (!dirty) return;
+    const protect = (event: BeforeUnloadEvent) => { event.preventDefault(); event.returnValue = ""; };
+    window.addEventListener("beforeunload", protect);
+    return () => window.removeEventListener("beforeunload", protect);
+  }, [dirty]);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -90,15 +120,14 @@ export default function AssetManager() {
   const visibleAssets = assets.filter(asset => !portfolioFilter || (portfolioFilter === "unassigned"
     ? !asset.portfolioId : asset.portfolioId === portfolioFilter));
 
-  function select(asset: Asset | null) {
+  function select(asset: Asset | null, confirmed = false) {
+    if (!confirmed && (busy || (dirty && !window.confirm("Discard unsaved asset changes?")))) return;
+    let next;
+    try { next = assetDraft(asset); }
+    catch { setError("This asset could not be opened. Refresh Inventory and try again."); return; }
+    focusEditor.current = true;
     setEditing(asset);
-    setDraft(asset ? {
-      title: asset.title, referenceNumber: asset.referenceNumber, category: asset.category, subcategory: asset.subcategory ?? "",
-      description: asset.description, specifications: asset.specifications, location: asset.location,
-      askingPrice: asset.askingPriceCents == null ? "" : (asset.askingPriceCents / 100).toFixed(2),
-      closingSast: asset.closesAt ? toSastInput(asset.closesAt) : "", status: asset.status,
-      portfolioId: asset.portfolioId ?? "",
-    } : empty);
+    setDraft(next);
     setImages(asset?.images ?? []);
     setCover(Math.max(0, asset?.images.findIndex((image) => image.cover) ?? 0));
     setError("");
@@ -113,7 +142,7 @@ export default function AssetManager() {
 
   async function save(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (saveInProgress.current || uploadInProgress.current || deleteInProgress.current) return;
+    if (saveInProgress.current || uploadInProgress.current) return;
     saveInProgress.current = true;
     setSaving(true);
     setError("");
@@ -147,7 +176,7 @@ export default function AssetManager() {
       setAssets((previous) => previous.some(({ _id }) => _id === asset._id)
         ? previous.map((entry) => entry._id === asset._id ? asset : entry)
         : [asset, ...previous]);
-      select(asset);
+      select(asset, true);
       setNotice("Direct Sales asset saved.");
     } catch {
       setError("Save could not be confirmed. Check Inventory for this reference before retrying.");
@@ -157,49 +186,22 @@ export default function AssetManager() {
     }
   }
 
-  async function deleteAsset(asset: Asset) {
-    if (saveInProgress.current || uploadInProgress.current || deleteInProgress.current) return;
-    if (!window.confirm(`Permanently delete ${asset.referenceNumber} · ${asset.title}? This cannot be undone.`)) return;
-
-    deleteInProgress.current = true;
-    setDeleting(true);
-    setError("");
-    setNotice("");
-    try {
-      const response = await fetch(`/api/admin/direct-sales/assets/${asset._id}`, { method: "DELETE" });
-      const result = await response.json().catch(() => null);
-      if (!response.ok || result?.deletedId !== asset._id) {
-        setError(typeof result?.error === "string" ? result.error :
-          "Deletion could not be confirmed. Check Inventory before retrying.");
-        return;
-      }
-      setAssets((previous) => previous.filter(({ _id }) => _id !== asset._id));
-      if (editing?._id === asset._id) select(null);
-      setNotice(`Deleted ${asset.referenceNumber}.`);
-
-      try {
-        const inventory = await fetch("/api/admin/direct-sales/assets", { cache: "no-store" });
-        const updated = await inventory.json();
-        if (!inventory.ok || !Array.isArray(updated?.assets)) throw new Error();
-        setAssets(updated.assets);
-      } catch {
-        setError("The asset was deleted, but Inventory could not be refreshed. Reload to see the latest list.");
-      }
-    } catch {
-      setError("Deletion could not be confirmed. Check Inventory before retrying.");
-    } finally {
-      deleteInProgress.current = false;
-      setDeleting(false);
-    }
-  }
-
   return <main className="space-y-6">
     <h1 className="text-3xl font-bold text-[#0B2F24]">Direct Sales Assets</h1>
-    <Link className="underline" href="/admin/direct-sales/offers">View Direct Sales Offers</Link>
+    <Link className="underline" href="/admin/direct-sales/offers" onClick={event => {
+      if (dirty && !window.confirm("Leave without saving asset changes?")) event.preventDefault();
+    }}>View Direct Sales Offers</Link>
     <section className="rounded-xl bg-white p-5 shadow-sm">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h2 className="text-xl font-bold">Inventory</h2>
         <button type="button" disabled={busy} onClick={() => select(null)} className="rounded bg-[#0B2F24] px-4 py-2 text-white disabled:opacity-50">New asset</button>
+      </div>
+      <p id="asset-deletion-unavailable" className="mt-3 rounded-lg border border-[#D4AF37] bg-amber-50 p-3 text-sm text-[#0B2F24]">
+        Permanent asset deletion is temporarily unavailable while additional safety validation is completed. No records have been deleted.
+      </p>
+      <div ref={feedback} className="scroll-mt-6" aria-live="polite">
+        {error && <p role="alert" className="mt-3 rounded-lg border border-red-300 bg-red-50 p-3 text-red-800">{error}</p>}
+        {notice && <p role="status" className="mt-3 rounded-lg border border-green-300 bg-green-50 p-3 text-green-900">{notice}</p>}
       </div>
       <label className="mt-3 block">Filter inventory by Sales Portfolio
         <select aria-label="Filter inventory by Sales Portfolio" className={field} value={portfolioFilter} onChange={event => setPortfolioFilter(event.target.value)}>
@@ -216,18 +218,21 @@ export default function AssetManager() {
       {loading ? <p>Loading assets…</p> : !assets.length && <p>No Direct Sales assets yet.</p>}
       {!loading && assets.length > 0 && visibleAssets.length === 0 && <p>No assets match this Sales Portfolio filter.</p>}
       <ul className="mt-3 divide-y">
-        {visibleAssets.map((asset) => <li key={asset._id} className="flex flex-wrap items-center justify-between gap-2 py-3">
+        {visibleAssets.map((asset) => <li key={asset._id} aria-current={editing?._id === asset._id ? "true" : undefined}
+          className={"flex flex-wrap items-center justify-between gap-2 py-3 " + (editing?._id === asset._id ? "rounded-lg border-l-4 border-[#D4AF37] bg-amber-50 px-3" : "")}>
           <span>{asset.referenceNumber} · {asset.title} · {asset.status}<span className="block text-sm">Sales Portfolio: {portfolioLabel(asset.portfolioId)}</span></span>
           <div className="flex gap-4">
             <button type="button" className="underline disabled:opacity-50" disabled={busy} onClick={() => select(asset)}>Edit</button>
-            <button type="button" className="text-red-800 underline disabled:opacity-50" disabled={busy}
-              aria-label={`Delete ${asset.referenceNumber}`} onClick={() => deleteAsset(asset)}>Delete</button>
+            <button type="button" className="text-red-800 underline disabled:opacity-50" disabled
+              aria-label={`Delete ${asset.referenceNumber}`} aria-describedby="asset-deletion-unavailable">Delete</button>
           </div>
         </li>)}
       </ul>
     </section>
     <form onSubmit={save} className="space-y-5 rounded-xl bg-white p-5 shadow-sm">
-      <h2 className="text-xl font-bold">{editing ? "Edit Direct Sales asset" : "Create Direct Sales asset"}</h2>
+      <h2 ref={editor} tabIndex={-1} className="scroll-mt-6 break-words text-xl font-bold focus:outline-none">{editing
+        ? `Edit Direct Sales asset — ${editing.referenceNumber} · ${editing.title}` : "Create Direct Sales asset"}</h2>
+      {dirty && <p className="text-sm">You have unsaved asset changes.</p>}
       <fieldset disabled={busy} className="grid gap-4 sm:grid-cols-2">
         <label>Title<input className={field} value={draft.title} onChange={(e) => update("title", e.target.value)} required maxLength={150} /></label>
         <label>Reference<input className={field} value={draft.referenceNumber} onChange={(e) => update("referenceNumber", e.target.value)} required maxLength={60} /></label>
@@ -263,13 +268,11 @@ export default function AssetManager() {
       <fieldset disabled={busy}>
         <ImageUploader images={images} setImages={setImages} coverImage={cover} setCoverImage={setCover}
           maxImages={directSalePhotoLimit} limitMessage={directSalePhotoLimitMessage}
-          disabled={saving || deleting} uploadUrl="/api/admin/direct-sales/upload" onUploadChange={(value) => {
+          disabled={saving} uploadUrl="/api/admin/direct-sales/upload" onUploadChange={(value) => {
             uploadInProgress.current = value;
             setUploading(value);
           }} />
       </fieldset>
-      {error && <p role="alert" className="text-red-800">{error}</p>}
-      {notice && <p role="status" className="text-green-900">{notice}</p>}
       <div className="flex flex-wrap items-center gap-4">
         <button disabled={busy} className="rounded bg-[#D4AF37] px-5 py-2 font-bold disabled:opacity-50">{saving ? "Saving…" : uploading ? "Uploading…" : "Save asset"}</button>
         {editing && editing.status !== "Draft" && <Link href={`/direct-sales/${editing.slug}`} className="underline">View public asset</Link>}

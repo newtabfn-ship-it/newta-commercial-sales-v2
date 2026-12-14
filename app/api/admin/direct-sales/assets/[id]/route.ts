@@ -41,20 +41,13 @@ export async function DELETE(request: Request, { params }: { params: Promise<{ i
   if (!directSalesMutationOriginAllowed(request)) {
     return privateJson({ error: "Forbidden." }, 403);
   }
-  const denied = await requireEnquiryAdmin();
+  const denied = await requireEnquiryAdmin(async id => {
+    const { users } = await directSalesSaveModels();
+    return users.findById(id).select("role active").maxTimeMS(5000).lean<{ role?: unknown; active?: unknown }>();
+  });
   if (denied) return denied;
   const { id } = await params;
   if (!isObjectId(id)) return privateJson({ error: "Asset not found." }, 404);
 
-  try {
-    const { assets } = await directSalesSaveModels();
-    const result = await assets.deleteOne({ _id: id });
-    if (!result.acknowledged) {
-      return privateJson({ error: "Deletion could not be confirmed. Check Inventory before retrying." }, 503);
-    }
-    if (result.deletedCount === 0) return privateJson({ error: "Asset not found." }, 404);
-    return privateJson({ deletedId: id }, 200);
-  } catch {
-    return privateJson({ error: "Deletion could not be confirmed. Check Inventory before retrying." }, 503);
-  }
+  return privateJson({ error: "Permanent asset deletion is temporarily unavailable while additional safety validation is completed. No records have been deleted." }, 409);
 }
