@@ -26,7 +26,7 @@ export default function Services() {
     title: "Asset Liquidations",
     icon: "💼",
     description:
-      "Complete asset disposal solutions for businesses, liquidators, financial institutions and estate sales.",
+      "Commercial and industrial asset disposal for businesses, including surplus equipment, redundant machinery and fleet assets. Discuss Private Treaty, Direct Sales or Online Auctions with NEWTA.",
   },
    {
     title: "Asset Marketing",

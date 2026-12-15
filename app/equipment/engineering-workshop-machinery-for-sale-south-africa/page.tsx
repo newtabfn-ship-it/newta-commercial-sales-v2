@@ -70,13 +70,26 @@ export default async function EngineeringWorkshopMachineryPage() {
       </section>
       <section className="mx-auto max-w-7xl px-6 py-16">
         <h2 className="text-3xl font-bold text-[#0B2F24]">Available Engineering &amp; Workshop Machinery</h2>
-        {equipment.length > 0 ? <div className="mt-10 grid gap-8 sm:grid-cols-2 lg:grid-cols-3">
+        <aside aria-label="Related Direct Sales listings" className="mt-6 rounded-2xl border border-[#D4AF37] bg-white p-6">
+            <h3 className="text-xl font-bold text-[#0B2F24]">Also explore Direct Sales</h3>
+            <p className="mt-3 max-w-3xl leading-7 text-gray-600">
+              The listings on this page are offered through Private Treaty. You can also
+              browse NEWTA’s Direct Sales catalogue, where eligible assets have asking
+              prices and an online offer process. Availability varies.
+            </p>
+            <Link href="/direct-sales?category=plant-machinery&subcategory=engineering-workshop-machinery#direct-assets"
+              className="mt-4 inline-block max-w-full rounded-xl bg-[#D4AF37] px-6 py-3 font-bold text-[#0B2F24] transition hover:bg-[#C89B2C] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#0B2F24]">
+              Browse Direct Sales engineering and workshop machinery
+            </Link>
+          </aside>
+
+          {equipment.length > 0 ? <div className="mt-10 grid gap-8 sm:grid-cols-2 lg:grid-cols-3">
           {equipment.map(item => <EquipmentCard key={String(item._id)} id={item.slug} slug={item.slug}
             image={item.images?.find((image: any) => image.cover)?.url ?? item.images?.[0]?.url ?? "/placeholder-equipment.jpg"}
             title={item.title} year={item.year} status={item.status} price={`${item.currency ?? "ZAR"} ${item.price}`}
             hours={item.kmHours} usageUnit={item.usageUnit} location={item.province} />)}
         </div> : <div className="mt-10 rounded-2xl border bg-white p-10 text-center shadow-sm">
-          <p className="text-xl font-bold text-[#0B2F24]">No engineering or workshop machinery currently available in this category.</p>
+          <p className="text-xl font-bold text-[#0B2F24]">No engineering or workshop machinery currently available through Private Treaty in this category.</p>
           <p className="mt-3 text-gray-600">Please check back for new listings or contact NEWTA about your requirements.</p>
           <Link href="/equipment" className="mt-6 inline-block rounded-xl bg-[#D4AF37] px-6 py-3 font-bold text-[#0B2F24]">View All Commercial Assets</Link>
         </div>}
@@ -84,7 +97,7 @@ export default async function EngineeringWorkshopMachineryPage() {
       <section className="border-t bg-white">
         <div className="mx-auto max-w-7xl px-6 py-16">
           <h2 className="text-3xl font-bold text-[#0B2F24]">Used Lathes, Milling Machines &amp; Workshop Equipment</h2>
-          <p className="mt-5 max-w-4xl leading-8 text-gray-600">This category covers metalworking, engineering and workshop machinery for businesses across South Africa. Availability varies; the listings above show the assets currently available through NEWTA.</p>
+          <p className="mt-5 max-w-4xl leading-8 text-gray-600">This category covers metalworking, engineering and workshop machinery for businesses across South Africa. Availability varies; the Private Treaty listings above show the assets currently available through that channel.</p>
           <ul className="mt-6 grid list-disc gap-2 pl-5 text-gray-600 sm:grid-cols-2">{machineryTypes.map(type => <li key={type}>{type}</li>)}</ul>
           <p className="mt-6 max-w-4xl leading-8 text-gray-600">Check each listing for its stated condition, specifications and location. Contact NEWTA to discuss a listed machine or a specific machinery requirement.</p>
           <Link href="/contact" className="mt-6 inline-block rounded-xl bg-[#D4AF37] px-6 py-3 font-bold text-[#0B2F24]">Enquire with NEWTA</Link>

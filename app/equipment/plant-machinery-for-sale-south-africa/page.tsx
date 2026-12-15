@@ -312,6 +312,19 @@ export default async function PlantMachineryForSalePage() {
 
           </div>
 
+          <aside aria-label="Related Direct Sales listings" className="mt-6 rounded-2xl border border-[#D4AF37] bg-white p-6">
+            <h3 className="text-xl font-bold text-[#0B2F24]">Also explore Direct Sales</h3>
+            <p className="mt-3 max-w-3xl leading-7 text-gray-600">
+              The listings on this page are offered through Private Treaty. You can also
+              browse NEWTA’s Direct Sales catalogue, where eligible assets have asking
+              prices and an online offer process. Availability varies.
+            </p>
+            <Link href="/direct-sales?category=plant-machinery#direct-assets"
+              className="mt-4 inline-block max-w-full rounded-xl bg-[#D4AF37] px-6 py-3 font-bold text-[#0B2F24] transition hover:bg-[#C89B2C] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#0B2F24]">
+              Browse Direct Sales plant and machinery
+            </Link>
+          </aside>
+
           {equipment.length > 0 ? (
 
             <div className="mt-12 grid gap-8 sm:grid-cols-2 lg:grid-cols-3">
@@ -348,7 +361,7 @@ export default async function PlantMachineryForSalePage() {
             <div className="mt-12 rounded-2xl border bg-white p-10 text-center shadow-sm">
 
               <h2 className="text-2xl font-bold text-[#0B2F24]">
-                No plant & machinery currently available
+                  No plant & machinery currently available through Private Treaty
               </h2>
 
               <p className="mx-auto mt-3 max-w-2xl text-gray-600">
